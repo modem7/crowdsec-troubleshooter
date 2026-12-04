@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:latest
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Baked in at build time so a running container can report which commit it
 # was actually built from — check_image_freshness.sh compares this against
