@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flow-title flow-desc" id="flow-root">
+<title id="flow-title">How a run dispatches</title>
+<desc id="flow-desc">Flowchart of troubleshoot.sh: the issues shortcut, capability detection, named-action routing, tier runs, and the skip path when a credential is missing.</desc>
+<defs>
+<marker id="flow-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f5d75"/></marker>
+<marker id="flow-flow-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="40" y="52" fill="#2d3142" font-size="26" font-family="'Instrument Serif', serif">How one run dispatches</text>
+<text x="40" y="76" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">FLOWCHART · TROUBLESHOOT.SH</text>
+<path d="M140,200 L170,200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M310,200 L340,200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="311.0" y="181" width="28" height="16" fill="#f5f5f5"/><text x="325" y="193" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no</text>
+<path d="M480,200 L520,200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M660,200 L715,200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="674.0" y="181" width="28" height="16" fill="#f5f5f5"/><text x="688" y="193" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no</text>
+<path d="M240,240 L240,306" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="223.0" y="264" width="34" height="16" fill="#f5f5f5"/><text x="240" y="276" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">yes</text>
+<path d="M410,224 L410,310" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="375.0" y="259" width="70" height="16" fill="#f5f5f5"/><text x="410" y="271" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">URL unset</text>
+<path d="M590,240 L590,306" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="573.0" y="264" width="34" height="16" fill="#f5f5f5"/><text x="590" y="276" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">yes</text>
+<path d="M790,224 L790,306" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M240,354 L240,430" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#flow-flow-arrow)"/>
+<circle cx="690" cy="394" r="4" fill="#2d3142"/>
+<path d="M590,354 L590,394 L686,394" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M790,354 L790,394 L694,394" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M690,398 L690,410" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M605,450 L545,450" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="558.0" y="431" width="34" height="16" fill="#f5f5f5"/><text x="575" y="443" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">yes</text>
+<path d="M690,490 L690,516" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="676.0" y="494" width="28" height="16" fill="#f5f5f5"/><text x="690" y="506" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no</text>
+<path d="M395,450 L290,450" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<path d="M595,540 L240,540 L240,470" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#flow-flow-arrow)"/>
+<rect x="40.0" y="180" width="100" height="40" rx="20" fill="#ffffff" stroke="#2d3142"/>
+<text x="90" y="204" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">docker run</text>
+<polygon points="240,160 310,200 240,240 170,200" fill="#ffffff" stroke="#2d3142"/>
+<text x="240" y="199" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">issues?</text>
+<text x="240" y="213" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:18</text>
+<rect x="340.0" y="176" width="140" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="410" y="198" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Detect tier</text>
+<text x="410" y="214" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">capability_check.sh:29</text>
+<polygon points="590,160 660,200 590,240 520,200" fill="#ffffff" stroke="#2d3142"/>
+<text x="590" y="199" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Named action?</text>
+<text x="590" y="213" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:36</text>
+<rect x="715.0" y="176" width="150" height="48" rx="6" fill="#bf4520" stroke="#bf4520" fill-opacity="0.08"/>
+<text x="790" y="198" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Run tiers 0 to N</text>
+<text x="790" y="214" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:125-139</text>
+<rect x="165.0" y="306" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="240" y="328" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Print offline KB</text>
+<text x="240" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:19-26</text>
+<rect x="345.0" y="310" width="130" height="40" rx="20" fill="#ffffff" stroke="#2d3142"/>
+<text x="410" y="334" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exit 1</text>
+<text x="410" y="364" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">capability_check.sh:17-20</text>
+<rect x="515.0" y="306" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="590" y="328" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Run one check</text>
+<text x="590" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">check-ip, live-test, setup</text>
+<rect x="715.0" y="306" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="790" y="328" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Run each check</text>
+<text x="790" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">run_checks_grouped :71</text>
+<polygon points="690,410 775,450 690,490 605,450" fill="#ffffff" stroke="#2d3142"/>
+<text x="690" y="449" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Credential?</text>
+<text x="690" y="463" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">each checks/ gate</text>
+<rect x="395.0" y="426" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="470" y="448" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Print results</text>
+<text x="470" y="464" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ok / warn / crit</text>
+<rect x="595.0" y="516" width="190" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="690" y="538" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">skip(): how to add</text>
+<text x="690" y="554" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lib/common.sh:36</text>
+<rect x="190.0" y="430" width="100" height="40" rx="20" fill="#ffffff" stroke="#2d3142"/>
+<text x="240" y="454" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exit</text>
+<text x="40" y="580" fill="#4f5d75" font-size="11" font-style="italic" font-family="'Geist', system-ui, sans-serif">Dashed path: KB printout ends the run (troubleshoot.sh:26 exit 0). A locked check prints skip() and exits 0 so the run never fails (CLAUDE.md ground rules).</text>
+</svg>
