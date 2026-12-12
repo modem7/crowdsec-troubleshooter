@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc" id="arch-root">
+<title id="arch-title">What the troubleshooter talks to</title>
+<desc id="arch-desc">Architecture diagram: one run-once, unprivileged container making outbound HTTP requests to CrowdSec LAPI, Traefik, a target service, GitHub and an IP-echo service, and reading read-only host mounts.</desc>
+<defs>
+<marker id="arch-arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f5d75"/></marker>
+<marker id="arch-arch-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="40" y="52" fill="#2d3142" font-size="26" font-family="'Instrument Serif', serif">What the container talks to</text>
+<text x="40" y="76" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">ARCHITECTURE · RUN-ONCE CONTAINER, NO DOCKER.SOCK</text>
+<path d="M370,262 L300,262 L300,128 L244,128" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#arch-arch-arrow-accent)"/>
+<rect x="253.0" y="181" width="94" height="16" fill="#f5f5f5"/><text x="300" y="193" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/v1 + /health</text>
+<path d="M370,290 L244,290" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arch-arrow)"/>
+<rect x="290.0" y="271" width="34" height="16" fill="#f5f5f5"/><text x="307" y="283" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET</text>
+<path d="M370,318 L300,318 L300,450 L244,450" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arch-arrow)"/>
+<rect x="265.0" y="375" width="70" height="16" fill="#f5f5f5"/><text x="300" y="387" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">reads :ro</text>
+<path d="M590,262 L660,262 L660,128 L716,128" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arch-arrow)"/>
+<rect x="625.0" y="181" width="70" height="16" fill="#f5f5f5"/><text x="660" y="193" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">403 probe</text>
+<path d="M590,290 L716,290" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arch-arrow)"/>
+<rect x="612.0" y="271" width="82" height="16" fill="#f5f5f5"/><text x="653" y="283" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET commits</text>
+<path d="M590,318 L660,318 L660,450 L716,450" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arch-arrow)"/>
+<rect x="622.0" y="375" width="76" height="16" fill="#f5f5f5"/><text x="660" y="387" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GET own IP</text>
+<rect x="370" y="240" width="220" height="100" rx="6" fill="#bf4520" stroke="#bf4520" fill-opacity="0.08"/>
+<text x="480.0" y="268" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Troubleshooter</text>
+<text x="480.0" y="286" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">docker run --rm</text>
+<text x="480.0" y="300" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outbound HTTP only</text>
+<rect x="40" y="90" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="140.0" y="118" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CrowdSec LAPI</text>
+<text x="140.0" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">required: CROWDSEC_LAPI_URL</text>
+<text x="140.0" y="150" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">check_lapi_alive.sh:13</text>
+<rect x="40" y="250" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="140.0" y="278" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Traefik</text>
+<text x="140.0" y="296" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">API and legacy bouncer</text>
+<text x="140.0" y="310" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">check_bouncer_type.sh:42,49</text>
+<rect x="40" y="412" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="140.0" y="440" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Host files</text>
+<text x="140.0" y="458" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">read-only /mnt/*</text>
+<text x="140.0" y="472" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">capability_check.sh:40-44</text>
+<rect x="720" y="90" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="820.0" y="118" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Target service</text>
+<text x="820.0" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">your --target-url</text>
+<text x="820.0" y="150" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">test_live_block.sh:120</text>
+<rect x="720" y="250" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="820.0" y="278" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GitHub API</text>
+<text x="820.0" y="296" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">image freshness</text>
+<text x="820.0" y="310" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">check_image_freshness.sh:30</text>
+<rect x="720" y="412" width="200" height="76" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="820.0" y="440" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">IP echo</text>
+<text x="820.0" y="458" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">api.ipify.org</text>
+<text x="820.0" y="472" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">test_live_block.sh:62</text>
+<text x="40" y="540" fill="#4f5d75" font-size="11" font-style="italic" font-family="'Geist', system-ui, sans-serif">Everything except LAPI is optional and gated by an env var or a mount. LAPI also serves :6060 metrics (check_metrics_liveness.sh:16).</text>
+<text x="40" y="560" fill="#4f5d75" font-size="11" font-style="italic" font-family="'Geist', system-ui, sans-serif">No docker.sock, no capabilities, no daemon: DESIGN.md "No docker.sock, ever", CLAUDE.md ground rules.</text>
+</svg>

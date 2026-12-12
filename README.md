@@ -166,6 +166,8 @@ file is `chmod 600`'d; treat it like any other credentials file and
 
 ## The tier model
 
+![Layer stack of the four credential tiers: tier 0 needs only CROWDSEC_LAPI_URL, tier 1 adds a bouncer key, tier 2 a machine credential, tier 3 read-only host mounts, with the checks each tier runs.](./docs/diagrams/credential-tiers.svg)
+
 | Tier | Unlocks with | What it adds |
 |---|---|---|
 | 0 | Nothing beyond `CROWDSEC_LAPI_URL` | LAPI liveness, log-parsing activity, bouncer-type fingerprint (legacy or modern plugin), LAPI-URL scope heuristic, `cscli hub update`/`upgrade` cron advisory, optional auth-bypass comparison |
@@ -182,6 +184,14 @@ For the full list of every `-e` var, `-v` mount, and CLI flag this tool
 reads — what each one unlocks, what's required alongside it, and the exact
 `docker run` invocation for each tier — see
 [`FLAGS.md`](./FLAGS.md).
+
+## How it runs
+
+Two diagrams, with the file and line behind every edge in [`docs/diagrams.md`](./docs/diagrams.md).
+
+![Flowchart of troubleshoot.sh: the issues shortcut prints the offline knowledge base; otherwise capability detection runs, then either one named action or the tier sweep, and each check either prints results or calls skip().](./docs/diagrams/run-dispatch.svg)
+
+![Architecture diagram: the run-once troubleshooter container makes outbound HTTP calls to CrowdSec LAPI, Traefik, the target service, GitHub's API and an IP-echo service, and reads read-only host files.](./docs/diagrams/what-it-talks-to.svg)
 
 ## Bare-metal / non-Docker CrowdSec installs
 
