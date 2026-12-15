@@ -9,3 +9,6 @@ firewall-bouncer.log
 
 # Claude Code local settings
 .claude/
+
+# desloppify
+.desloppify/
