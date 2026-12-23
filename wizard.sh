@@ -34,7 +34,7 @@ Usage: wizard.sh [--file <credentials-file>] [--compose <docker-compose.yml>] [a
 
 Actions:
   wellness                  Tier-0 wellness check (default if omitted)
-  check-ip <ip>              Look up an IP's ban status (needs a bouncer key)
+  check-ip <ip>              Why is an IP banned (bouncer key; a machine credential adds detail)
   live-test <target-url>     Prove blocking works end-to-end (needs a machine credential)
   appsec-test <target-url>   Prove AppSec/WAF is inspecting requests (needs a machine credential)
 
@@ -591,6 +591,14 @@ case "$ACTION" in
     prompt_secret lapi_key "CROWDSEC_LAPI_KEY (read-only bouncer key)" "$(resolve_default CROWDSEC_LAPI_KEY)"
     # shellcheck disable=SC2154
     NEW[CROWDSEC_LAPI_KEY]="$lapi_key"
+    note "Optional: a machine credential also shows the service, client, requests and past bans (see setup/register_machine.sh)."
+    prompt host_creds_path "Path to your machine credentials JSON (blank to skip)" "${PREV[_MACHINE_CREDS_HOST_PATH]:-}"
+    # docker -v on a path that isn't there creates a directory in its place.
+    if [[ -f "$host_creds_path" ]]; then
+      NEW[_MACHINE_CREDS_HOST_PATH]="$host_creds_path"
+    elif [[ -n "$host_creds_path" ]]; then
+      warn "No file at ${host_creds_path} — continuing without the machine credential"
+    fi
     ;;
 
   live-test|appsec-test)
@@ -632,7 +640,7 @@ for key in "${!NEW[@]}"; do
   esac
 done
 
-if [[ "$ACTION" == "live-test" || "$ACTION" == "appsec-test" ]]; then
+if [[ -n "${NEW[_MACHINE_CREDS_HOST_PATH]:-}" ]]; then
   host_path="${NEW[_MACHINE_CREDS_HOST_PATH]}"
   host_path_abs="$(cd "$(dirname "$host_path")" 2>/dev/null && pwd)/$(basename "$host_path")"
   container_path="/creds/$(basename "$host_path")"

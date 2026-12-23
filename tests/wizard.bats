@@ -407,3 +407,58 @@ EOF
   [ "$status" -eq 1 ]
   [[ "$output" == *"Missing required package(s): docker"* ]]
 }
+
+# The main flow reads /dev/tty, so it needs a real terminal: run it under a
+# pty with a fake docker that prints the arguments it was given.
+run_check_ip() {
+  mkdir -p "$BATS_TEST_TMPDIR/bin"
+  printf '#!/usr/bin/env bash\n[[ "$1" == run ]] && echo "DOCKER $*"\nexit 0\n' >"$BATS_TEST_TMPDIR/bin/docker"
+  chmod +x "$BATS_TEST_TMPDIR/bin/docker"
+  cp wizard.sh "$BATS_TEST_TMPDIR/"
+  cd "$BATS_TEST_TMPDIR"
+  run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" WIZARD_SKIP_PULL=1 python3 - "$1" <<'PY'
+import os, pty, select, sys
+answers = [(b"compose", b""), (b"CROWDSEC_LAPI_URL", b"http://lapi:8080"),
+           (b"CROWDSEC_LAPI_KEY", b"k"), (b"machine credentials JSON", sys.argv[1].encode())]
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("bash", ["bash", "wizard.sh", "check-ip", "198.51.100.23"])
+out = b""
+seen = 0
+while True:
+    if not select.select([fd], [], [], 10)[0]:
+        break
+    try:
+        chunk = os.read(fd, 1024)
+    except OSError:
+        break
+    if not chunk:
+        break
+    out += chunk
+    if answers and answers[0][0] in out[seen:] and out.rstrip().endswith(b":"):
+        seen = len(out)
+        os.write(fd, answers.pop(0)[1] + b"\n")
+sys.stdout.write(out.decode(errors="replace"))
+PY
+}
+
+@test "check-ip mounts a machine credential read-only and remembers it" {
+  echo '{}' >"$BATS_TEST_TMPDIR/machine.json"
+  run_check_ip ./machine.json
+  [[ "$output" == *"CROWDSEC_MACHINE_CREDENTIALS_FILE=/creds/machine.json"* ]]
+  [[ "$output" == *"/machine.json:/creds/machine.json:ro"* ]]
+  grep -q '^_MACHINE_CREDS_HOST_PATH=./machine.json' .crowdsec-troubleshooter.env
+}
+
+@test "check-ip runs without a machine credential when left blank" {
+  run_check_ip ""
+  [[ "$output" == *"DOCKER run"*"check-ip 198.51.100.23"* ]]
+  [[ "$output" != *"/creds/"* ]]
+}
+
+@test "check-ip does not mount a credential path that is not there" {
+  run_check_ip ./missing.json
+  [[ "$output" == *"No file at ./missing.json"* ]]
+  [[ "$output" == *"DOCKER run"* ]]
+  [[ "$output" != *"/creds/"* ]]
+}
