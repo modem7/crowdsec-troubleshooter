@@ -1,0 +1,14 @@
+# End-to-end harness: a real Traefik, bouncer plugin and AppSec bot challenge,
+# to check what check_ip.sh reads from the access log. Needs network at run time
+# (hub items and the Traefik plugin). Build from the repo root:
+#   docker build -f tests/e2e/Dockerfile.challenge -t ts-e2e-challenge .
+FROM traefik:v3.8.3 AS traefik
+
+FROM crowdsecurity/crowdsec:v1.8.3
+RUN apk add --no-cache bash curl jq
+COPY --from=traefik /usr/local/bin/traefik /usr/local/bin/traefik
+COPY lib/ /app/lib/
+COPY checks/ /app/checks/
+COPY capability_check.sh troubleshoot.sh /app/
+COPY tests/e2e/challenge.sh /e2e/challenge.sh
+ENTRYPOINT ["bash", "/e2e/challenge.sh"]

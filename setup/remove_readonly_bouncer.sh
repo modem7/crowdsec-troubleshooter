@@ -12,7 +12,8 @@ CrowdSec server:
     docker exec crowdsec cscli bouncers delete ${BOUNCER_NAME}
 
 Then remove CROWDSEC_LAPI_KEY from this container's environment/secrets.
-The block checker (check-ip) will stop working until a new key is added;
-everything else in this tool is unaffected.
+The block checker (check-ip) then needs a machine credential, and can no
+longer see community or list bans; without one it stops working. The
+ban-count stats stop too.
 
 EOF

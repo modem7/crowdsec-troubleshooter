@@ -13,7 +13,8 @@ your CrowdSec server:
 
 Then delete the credentials file and remove
 CROWDSEC_MACHINE_CREDENTIALS_FILE from this container's environment. The
-live block test and AppSec probe test will stop working; everything else
-in this tool is unaffected.
+live block test and AppSec probe test will stop working, and check-ip loses
+the request detail, past alerts, allowlist status and simulated decisions.
+Everything else in this tool is unaffected.
 
 EOF

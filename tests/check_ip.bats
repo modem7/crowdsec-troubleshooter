@@ -202,3 +202,126 @@ JSON
   [[ "$output" == *"banned as Range 198.51.100.0/24"* ]]
   [[ "$output" == *"Ban left  1h"* ]]
 }
+
+# One ban for 198.51.100.1, nothing for any other address.
+start_two_ip_mock() {
+  start_mock_lapi "$1" "    def do_GET(self):
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b'[{\"id\":1,\"scenario\":\"x\",\"origin\":\"crowdsec\",\"duration\":\"1h\"}]' if self.path.endswith('=198.51.100.1') else b'null')"
+  export HAS_BOUNCER_KEY=true CROWDSEC_LAPI_URL="http://127.0.0.1:$1" CROWDSEC_LAPI_KEY=k
+}
+
+@test "several IPs are each reported, and a ban still exits 0 without flags" {
+  start_two_ip_mock 8230
+  run bash "$CHECK" 198.51.100.1 198.51.100.2
+  stop_mock_lapi 8230
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Checking IP: 198.51.100.1"*"currently banned"*"Checking IP: 198.51.100.2"*"not currently banned"* ]]
+}
+
+@test "--exit-code gives 3 for a ban and 0 for none" {
+  start_two_ip_mock 8231
+  run bash "$CHECK" --exit-code 198.51.100.2 198.51.100.1
+  [ "$status" -eq 3 ]
+  run bash "$CHECK" --exit-code 198.51.100.2
+  stop_mock_lapi 8231
+  [ "$status" -eq 0 ]
+}
+
+@test "--json prints only JSON, one result per IP" {
+  start_two_ip_mock 8232
+  run bash "$CHECK" --json 198.51.100.1 198.51.100.2
+  stop_mock_lapi 8232
+  [ "$status" -eq 3 ]
+  [ "$(jq -r '[.results[].status] | join(",")' <<<"$output")" = "banned,not_banned" ]
+  [ "$(jq -r '.results[0].allowlisted' <<<"$output")" = null ]
+}
+
+@test "--exit-code gives 1 when an IP could not be checked" {
+  export HAS_BOUNCER_KEY=true CROWDSEC_LAPI_URL="http://127.0.0.1:1" CROWDSEC_LAPI_KEY=k
+  run bash "$CHECK" --json 198.51.100.1
+  [ "$status" -eq 1 ]
+  [ "$(jq -r '.results[0].status' <<<"$output")" = unknown ]
+}
+
+@test "--exit-code without any credential is 'could not check'" {
+  export HAS_BOUNCER_KEY=false HAS_MACHINE_CREDS=false
+  run bash "$CHECK" --exit-code 198.51.100.1
+  [ "$status" -eq 1 ]
+}
+
+@test "one bad address rejects the whole run; an unknown flag is a usage error" {
+  run bash "$CHECK" 198.51.100.1 'x/y'
+  [ "$status" -eq 2 ]
+  run bash "$CHECK" --nope 198.51.100.1
+  [ "$status" -eq 2 ]
+}
+
+@test "tokens inside a path are masked, ordinary paths are not" {
+  start_alert_mock 8233 "$ACTIVE" "23h30m"
+  cat >"$BATS_TEST_TMPDIR/alerts.json" <<'JSON'
+[{"decisions":[{"id":7}],"events_count":1,"events":[{"meta":[
+  {"key":"http_path","value":"/reset/eyJhbGciOiJI.eyJzdWIiOiIx.SflKxwRJSM"},
+  {"key":"http_path","value":"/u/550e8400-e29b-41d4-a716-446655440000/x"},
+  {"key":"http_path","value":"/s/deadbeefdeadbeef01"},
+  {"key":"http_path","value":"/bot/AbC123dEf456GhI789/send"},
+  {"key":"http_path","value":"/wp-content-2024-uploads/pow-worker.js"}]}]}]
+JSON
+  run bash "$CHECK" --json 198.51.100.23
+  stop_mock_lapi 8233
+  [ "$(jq -r '.results[0].decisions[0].detail.requests | sort | join(" ")' <<<"$output")" = \
+    "/bot/<removed>/send /reset/<removed> /s/<removed> /u/<removed>/x /wp-content-2024-uploads/pow-worker.js" ]
+}
+
+@test "challenged but not banned clients come from the access log, in both formats" {
+  start_two_ip_mock 8234
+  cat >"$BATS_TEST_TMPDIR/access.log" <<'LOG'
+{"ClientHost":"198.51.100.2","DownstreamStatus":200,"OriginStatus":200,"ServiceURL":"http://app","RequestPath":"/served","RouterName":"app@file"}
+198.51.100.2 - - [15/Jan/2027:09:00:02 +0000] "GET /ok HTTP/1.1" 200 5 "-" "-" 3 "app@file" "http://app:80" 1ms
+{"ClientHost":"198.51.100.2","DownstreamStatus":200,"OriginStatus":0,"RequestPath":"/a?token=SECRET1","RouterName":"app@file","StartUTC":"2027-01-15T09:00:00Z"}
+{"ClientHost":"198.51.100.2","DownstreamStatus":200,"OriginStatus":0,"RequestPath":"/ping","RouterName":"ping@internal"}
+198.51.100.2 - - [15/Jan/2027:09:00:01 +0000] "GET /crowdsec-internal/challenge/challenge.js HTTP/1.1" 404 19 "-" "-" 2 "app@file" "-" 1ms
+198.51.100.20 - - [15/Jan/2027:09:00:03 +0000] "GET /other HTTP/1.1" 200 5 "-" "-" 4 "app@file" "-" 1ms
+LOG
+  export TRAEFIK_ACCESS_LOG_PATH="$BATS_TEST_TMPDIR/access.log"
+  run bash "$CHECK" --json 198.51.100.2
+  [ "$status" -eq 0 ]
+  [ "$(jq -c '.results[0].challenges | [.certain, .likely]' <<<"$output")" = "[1,1]" ]
+  [[ "$output" != *"SECRET1"* ]]
+  run bash "$CHECK" 198.51.100.2
+  stop_mock_lapi 8234
+  [[ "$output" == *"1 likely challenge page"* ]]
+  [[ "$output" == *"ExemptFromChallenge"* ]]
+}
+
+@test "tokens in a user agent and a ban reason are masked, scenario names are not" {
+  start_alert_mock 8235 "$ACTIVE" "23h30m"
+  printf '%s' '[{"id":7,"scenario":"crowdsecurity/vpatch-CVE-2024-4577","origin":"crowdsec","duration":"1h","type":"captcha"},{"id":8,"scenario":"ticket a1b2c3d4e5f6","origin":"cscli","duration":"1h"}]' >"$BATS_TEST_TMPDIR/decisions.json"
+  cat >"$BATS_TEST_TMPDIR/alerts.json" <<'JSON'
+[{"decisions":[{"id":7}],"events_count":1,"events":[{"meta":[
+  {"key":"http_user_agent","value":"App/1.0 Bearer FAKEJWT ?key=SECRET9"}]}]}]
+JSON
+  # A JWT-shaped string, built here so secret scanners see none in the file.
+  part() { printf '{"%s":"test"}' "$1" | base64 | tr -d '=\n'; }
+  sed -i "s/FAKEJWT/$(part alg).$(part sub).c2lnbmF0dXJl/" "$BATS_TEST_TMPDIR/alerts.json"
+  run bash "$CHECK" --json 198.51.100.23
+  stop_mock_lapi 8235
+  [ "$(jq -r '.results[0].decisions[0].detail.client' <<<"$output")" = "App/1.0 Bearer <removed> ?<removed>" ]
+  [ "$(jq -r '.results[0].decisions[0] | .scenario + " " + .type' <<<"$output")" = "crowdsecurity/vpatch-CVE-2024-4577 captcha" ]
+  [ "$(jq -r '.results[0].decisions[1].scenario' <<<"$output")" = "ticket <removed>" ]
+}
+
+@test "a readable log with no traffic reports zero; a client that got through is not told it failed" {
+  start_two_ip_mock 8236
+  cat >"$BATS_TEST_TMPDIR/access.log" <<'LOG'
+{"ClientHost":"2001:db8::5","DownstreamStatus":200,"OriginStatus":0,"RequestPath":"/","RouterName":"app@file"}
+{"ClientHost":"2001:db8::5","DownstreamStatus":200,"OriginStatus":200,"ServiceURL":"http://app","RequestPath":"/","RouterName":"app@file"}
+LOG
+  export TRAEFIK_ACCESS_LOG_PATH="$BATS_TEST_TMPDIR/access.log"
+  run bash "$CHECK" --json 198.51.100.2
+  [ "$(jq -c '.results[0].challenges | [.certain, .likely]' <<<"$output")" = "[0,0]" ]
+  run bash "$CHECK" 2001:DB8::5
+  stop_mock_lapi 8236
+  [[ "$output" == *"appears to have got through"* ]]
+  [[ "$output" != *"ExemptFromChallenge"* ]]
+}
