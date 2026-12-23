@@ -172,7 +172,7 @@ file is `chmod 600`'d; treat it like any other credentials file and
 |---|---|---|
 | 0 | Nothing beyond `CROWDSEC_LAPI_URL` | LAPI liveness, log-parsing activity, bouncer-type fingerprint (legacy or modern plugin), LAPI-URL scope heuristic, `cscli hub update`/`upgrade` cron advisory, optional auth-bypass comparison |
 | 1 | A dedicated **read-only bouncer key** | Ban-count stats (automatic), `check-ip` — the block checker |
-| 2 | A **machine credential** (read-write) | Live block/unban test, AppSec probe |
+| 2 | A **machine credential** (read-write) | Live block/unban test, AppSec probe, and for `check-ip` the service, client, requests, time window and past bans |
 | 3 | **Read-only host file mounts** | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening audit |
 
 Nothing needs `docker.sock`, `--privileged`, `NET_ADMIN`/`NET_RAW`, or host

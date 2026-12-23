@@ -275,6 +275,18 @@ action. `run_checks_grouped()` in `troubleshoot.sh` was generalized to
 accept a single file as well as a directory to support this without
 duplicating its grouping/skip-deferral logic.
 
+## Why `check-ip` reads both decisions and alerts
+
+`/v1/decisions` (bouncer key) answers "is it banned now" but knows nothing
+about the request. `/v1/alerts` (machine JWT) holds the events, so it adds
+the service, client, paths and history. Two things found in CrowdSec 1.8.3
+source shaped the query: the `ip=` filter only matches alerts that have a
+decision, and a community blocklist alert holds thousands of decisions, so
+it is excluded with `include_capi=false`. Without a bouncer key the check
+therefore cannot see community or list bans, and says so instead of
+printing "not banned". Path, user agent and host are chosen by the client,
+so control characters are stripped and query strings removed.
+
 ## Why no init system (s6/tini/dumb-init)
 
 Considered when the question of signal handling for `test_live_block.sh`'s

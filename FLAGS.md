@@ -27,7 +27,7 @@ reference for the manual `docker run` route, and for wizard.sh's own flags.
 | `TRAEFIK_PROTECTED_URL` + `TRAEFIK_DIRECT_URL` | 0 (optional) | Auth-bypass comparison check | Both must be set together |
 | `-v .../crontab:/mnt/cron/crontab:ro` (or `cron.d`) | 0 (optional) | Confirms a cron job keeps `cscli hub` current — advisory prints either way | Read-only mount, see below |
 | `CROWDSEC_LAPI_KEY` | 1 | Ban-count stats (automatic) + `check-ip` — the block checker | A dedicated **read-only** bouncer key |
-| `CROWDSEC_MACHINE_CREDENTIALS_FILE` | 2 | `live-test` — proves blocking works end-to-end | A `-v` mount (see below) + a machine credential |
+| `CROWDSEC_MACHINE_CREDENTIALS_FILE` | 2 | `live-test` — proves blocking works end-to-end; adds ban detail and history to `check-ip` | A `-v` mount (see below) + a machine credential |
 | `CROWDSEC_VERSION_HINT` | optional | CVE checking against a hardcoded, unmaintained list — see caveat below | — |
 | Tier-3 `-v` mounts | 3 | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening | Read-only host file mounts, see below |
 
@@ -117,6 +117,10 @@ docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
 - **CLI argument**: `check-ip <ip-address>` — the IP to look up. Stays a
   named action (`check-ip 198.51.100.23`), since it needs to be told which
   IP — the one tier1 thing that can't run unattended.
+- **With a machine credential as well** (tier 2, mounted as below),
+  `check-ip` also shows the service, client, request paths, event count,
+  time window and past bans. Query strings are never printed, because they
+  carry session tokens; a token that is part of the path itself still shows.
 
 ## Tier 2 — a machine credential (read-write)
 
