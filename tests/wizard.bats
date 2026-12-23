@@ -419,7 +419,7 @@ run_check_ip() {
   run env PATH="$BATS_TEST_TMPDIR/bin:$PATH" WIZARD_SKIP_PULL=1 python3 - "$1" <<'PY'
 import os, pty, select, sys
 answers = [(b"compose", b""), (b"CROWDSEC_LAPI_URL", b"http://lapi:8080"),
-           (b"CROWDSEC_LAPI_KEY", b"k"), (b"machine credentials JSON", sys.argv[1].encode())]
+           (b"CROWDSEC_LAPI_KEY", b"k"), (b"machine credentials JSON", sys.argv[1].encode()), (b"access log", b"")]
 pid, fd = pty.fork()
 if pid == 0:
     os.execvp("bash", ["bash", "wizard.sh", "check-ip", "198.51.100.23"])
@@ -453,6 +453,8 @@ PY
 @test "check-ip runs without a machine credential when left blank" {
   run_check_ip ""
   [[ "$output" == *"DOCKER run"*"check-ip 198.51.100.23"* ]]
+  # The wizard's own echo of the command hides the key.
+  [[ "$output" == *"Running: docker run"*"CROWDSEC_LAPI_KEY=<hidden>"* ]]
   [[ "$output" != *"/creds/"* ]]
 }
 

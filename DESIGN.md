@@ -285,7 +285,22 @@ decision, and a community blocklist alert holds thousands of decisions, so
 it is excluded with `include_capi=false`. Without a bouncer key the check
 therefore cannot see community or list bans, and says so instead of
 printing "not banned". Path, user agent and host are chosen by the client,
-so control characters are stripped and query strings removed.
+so control characters are stripped, query strings removed and token-like
+path segments masked.
+
+Checked against a real CrowdSec 1.8.3 (`tests/e2e/`): a manual ban has an
+alert with no events, so manual and list bans show no request detail; the
+decisions list leaves simulated decisions out, so they come from the alerts;
+allowlists are readable with a machine JWT only (a bouncer key gets 401).
+
+A challenged client has no alert until it overflows the scenario's bucket, so
+only the Traefik access log shows it. Traefik records the challenge page as a
+`200` with `OriginStatus` 0 and no service URL, in both formats (checked with
+Traefik 3.8.3 and the bouncer plugin 1.8.5). Other middlewares can produce
+the same shape, which is why the output says "likely".
+
+Exit code 3 for "banned" is opt-in (`--exit-code`, `--json`) so that scripts
+that treat non-zero as failure keep working.
 
 ## Why no init system (s6/tini/dumb-init)
 

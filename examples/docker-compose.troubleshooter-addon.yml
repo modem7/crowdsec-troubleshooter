@@ -18,7 +18,8 @@ services:
       # CROWDSEC_LAPI_KEY: ${TROUBLESHOOTER_BOUNCER_KEY}
 
       # Optional — only add if you want the live block/unban test (the
-      # single most convincing "is this actually working" check):
+      # single most convincing "is this actually working" check), or for
+      # check-ip to show which requests led to a ban:
       # CROWDSEC_MACHINE_CREDENTIALS_FILE: /run/secrets/crowdsec_machine
 
       # Optional — bouncer-type fingerprinting and the auth-bypass comparison:
@@ -39,6 +40,8 @@ services:
       # update/upgrade cron job; the recommendation itself always prints
       # regardless of this mount:
       # - ./crontab:/mnt/cron/crontab:ro
+      # Optional — lets check-ip show clients challenged but not yet banned:
+      # - ./traefik/access.log:/mnt/traefik/access.log:ro
     networks: [crowdsec]
     profiles: ["troubleshoot"]
     # Run with: docker compose --profile troubleshoot run --rm crowdsec-troubleshooter

@@ -27,6 +27,7 @@ CREDS_FILE="./.crowdsec-troubleshooter.env"
 COMPOSE_FILE=""
 ACTION=""
 ACTION_ARG=""
+CHECK_ARGS=()
 
 usage() {
   cat <<'EOF'
@@ -34,7 +35,9 @@ Usage: wizard.sh [--file <credentials-file>] [--compose <docker-compose.yml>] [a
 
 Actions:
   wellness                  Tier-0 wellness check (default if omitted)
-  check-ip <ip>              Why is an IP banned (bouncer key; a machine credential adds detail)
+  check-ip [--json] [--exit-code] <ip>...
+                             Why is an IP banned (bouncer key; a machine credential adds detail;
+                             asks for a Traefik access log to show challenged clients)
   live-test <target-url>     Prove blocking works end-to-end (needs a machine credential)
   appsec-test <target-url>   Prove AppSec/WAF is inspecting requests (needs a machine credential)
 
@@ -56,13 +59,21 @@ while [[ $# -gt 0 ]]; do
     --file) CREDS_FILE="$2"; shift 2 ;;
     --compose) COMPOSE_FILE="$2"; shift 2 ;;
     wellness) ACTION="wellness"; shift ;;
-    check-ip) ACTION="check-ip"; ACTION_ARG="${2:-}"; shift $(( $# >= 2 ? 2 : 1 )) ;;
+    check-ip) ACTION="check-ip"; shift
+      while [[ $# -gt 0 && "$1" != --file && "$1" != --compose && "$1" != -h && "$1" != --help ]]; do
+        CHECK_ARGS+=("$1"); shift
+      done ;;
     live-test) ACTION="live-test"; ACTION_ARG="${2:-}"; shift $(( $# >= 2 ? 2 : 1 )) ;;
     appsec-test) ACTION="appsec-test"; ACTION_ARG="${2:-}"; shift $(( $# >= 2 ? 2 : 1 )) ;;
     -h|--help) usage ;;
     *) echo "Unknown argument: $1"; usage ;;
   esac
 done
+
+# With --json, stdout carries the report and nothing else.
+JSON_OUT=false
+for arg in "${CHECK_ARGS[@]}"; do [[ "$arg" == --json ]] && JSON_OUT=true; done
+[[ "$JSON_OUT" == true ]] && exec 8>&1 1>&2
 
 # ---- output helpers — standalone, this runs on the host so it can't
 # source lib/common.sh (that's built for inside the container) ----
@@ -587,7 +598,15 @@ case "$ACTION" in
     ;;
 
   check-ip)
-    [[ -z "$ACTION_ARG" ]] && prompt ACTION_ARG "IP address to check" ""
+    # The menu may have asked already.
+    [[ -n "$ACTION_ARG" ]] && read -ra CHECK_ARGS <<<"$ACTION_ARG"
+    have_ip=false
+    for arg in "${CHECK_ARGS[@]}"; do [[ "$arg" == -* ]] || have_ip=true; done
+    if [[ "$have_ip" != true ]]; then
+      prompt ACTION_ARG "IP address to check (several: separate with spaces)" ""
+      read -ra typed <<<"$ACTION_ARG"
+      CHECK_ARGS+=("${typed[@]}")
+    fi
     prompt_secret lapi_key "CROWDSEC_LAPI_KEY (read-only bouncer key)" "$(resolve_default CROWDSEC_LAPI_KEY)"
     # shellcheck disable=SC2154
     NEW[CROWDSEC_LAPI_KEY]="$lapi_key"
@@ -598,6 +617,12 @@ case "$ACTION" in
       NEW[_MACHINE_CREDS_HOST_PATH]="$host_creds_path"
     elif [[ -n "$host_creds_path" ]]; then
       warn "No file at ${host_creds_path} — continuing without the machine credential"
+    fi
+    prompt host_log_path "Path to your Traefik access log, to show challenged clients (blank to skip)" "${PREV[_TRAEFIK_LOG_HOST_PATH]:-}"
+    if [[ -f "$host_log_path" ]]; then
+      NEW[_TRAEFIK_LOG_HOST_PATH]="$host_log_path"
+    elif [[ -n "$host_log_path" ]]; then
+      warn "No file at ${host_log_path} — continuing without the access log"
     fi
     ;;
 
@@ -625,7 +650,7 @@ esac
 {
   for key in "${!NEW[@]}"; do
     case "$key" in
-      CROWDSEC_*|TRAEFIK_*|_MACHINE_CREDS_HOST_PATH) echo "${key}=${NEW[$key]}" ;;
+      CROWDSEC_*|TRAEFIK_*|_MACHINE_CREDS_HOST_PATH|_TRAEFIK_LOG_HOST_PATH) echo "${key}=${NEW[$key]}" ;;
     esac
   done
 } > "$CREDS_FILE"
@@ -648,9 +673,15 @@ if [[ -n "${NEW[_MACHINE_CREDS_HOST_PATH]:-}" ]]; then
   DOCKER_ARGS+=(-v "${host_path_abs}:${container_path}:ro")
 fi
 
+if [[ -n "${NEW[_TRAEFIK_LOG_HOST_PATH]:-}" ]]; then
+  log_path="${NEW[_TRAEFIK_LOG_HOST_PATH]}"
+  log_path_abs="$(cd "$(dirname "$log_path")" 2>/dev/null && pwd)/$(basename "$log_path")"
+  DOCKER_ARGS+=(-v "${log_path_abs}:/mnt/traefik/access.log:ro")
+fi
+
 DOCKER_ARGS+=("$IMAGE_NAME")
 case "$ACTION" in
-  check-ip) DOCKER_ARGS+=(check-ip "$ACTION_ARG") ;;
+  check-ip) DOCKER_ARGS+=(check-ip "${CHECK_ARGS[@]}") ;;
   live-test) DOCKER_ARGS+=(live-test --target-url "$ACTION_ARG") ;;
   appsec-test) DOCKER_ARGS+=(appsec-test --target-url "$ACTION_ARG") ;;
 esac
@@ -670,6 +701,9 @@ if [[ "${WIZARD_SKIP_PULL:-}" != "1" ]]; then
 fi
 
 echo
-note "Running: docker ${DOCKER_ARGS[*]}"
+shown="${DOCKER_ARGS[*]}"
+[[ -n "${NEW[CROWDSEC_LAPI_KEY]:-}" ]] && shown="${shown//"CROWDSEC_LAPI_KEY=${NEW[CROWDSEC_LAPI_KEY]}"/CROWDSEC_LAPI_KEY=<hidden>}"
+note "Running: docker ${shown}"
 echo
+[[ "$JSON_OUT" == true ]] && exec docker "${DOCKER_ARGS[@]}" 1>&8 8>&-
 exec docker "${DOCKER_ARGS[@]}"

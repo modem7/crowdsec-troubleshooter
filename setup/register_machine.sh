@@ -14,7 +14,8 @@ MACHINE_NAME="${1:-troubleshooter}"
 cat <<EOF
 
 This unlocks the live block/unban test and the AppSec probe test — the
-checks that actually PROVE bans work, not just that they're configured.
+checks that actually PROVE bans work, not just that they're configured. It
+also lets check-ip show which requests led to a ban.
 
 Before you run this: the credential it creates can create and delete real
 CrowdSec decisions, same as running cscli yourself. It CANNOT touch Docker,

@@ -40,7 +40,7 @@ runs. Each check prints a result or, without its credential, a `skip()` block.
 | yes → run one check | `troubleshoot.sh:40-50`, `139-150` |
 | no → run tiers 0 to N | `troubleshoot.sh:125-139` |
 | tier run → each check | `troubleshoot.sh:71-100` |
-| check → credential gate → results or `skip()` | e.g. `checks/tier1_bouncer_key/check_ip.sh:19-20` |
+| check → credential gate → results or `skip()` | e.g. `checks/tier1_bouncer_key/check_ip.sh:46-59` |
 | all paths → exit | dashed in the diagram: the KB branch exits 0 (`troubleshoot.sh:26`); the others are shown as converging, inferred from the script ending |
 
 ## What the container talks to
@@ -54,9 +54,9 @@ mounts.
 
 | Edge | Evidence |
 |---|---|
-| → CrowdSec LAPI (`/health`, `/v1/...`) | `check_lapi_alive.sh:13`, `check_ip.sh:50`, `test_live_block.sh:51-107` |
+| → CrowdSec LAPI (`/health`, `/v1/...`) | `check_lapi_alive.sh:13`, `check_ip.sh:133, 223, 233`, `test_live_block.sh:51-107` |
 | → Traefik API and legacy bouncer ping | `check_bouncer_type.sh:42`, `:49` |
-| → host files, read-only | `capability_check.sh:40-44`, `FLAGS.md:160-164` |
+| → host files, read-only | `capability_check.sh:40-44`, `FLAGS.md:212-217`, `check_ip.sh:165` |
 | → target service | `test_live_block.sh:120`, `test_appsec_probe.sh:88` |
 | → GitHub API (image freshness) | `check_image_freshness.sh:30,37` |
 | → IP-echo service (public IP) | `test_live_block.sh:62` |

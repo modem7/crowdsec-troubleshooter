@@ -60,13 +60,24 @@ than once (see `DESIGN.md`); it's cheaper to check first.
   expected level of detail. This project's history is meant to be
   readable as a record of what was actually verified.
 
+## End-to-end tests
+
+`tests/e2e/` runs `check-ip` against a real, throwaway CrowdSec (and Traefik).
+Not part of CI; needs Docker and network. From the repo root:
+
+```bash
+docker build -f tests/e2e/Dockerfile -t ts-e2e . && docker run --rm ts-e2e
+docker build -f tests/e2e/Dockerfile.challenge -t ts-ch . && docker run --rm ts-ch
+```
+
 ## Adding a new check
 
 - Pick the right tier directory (`checks/tier{0,1,2,3}_*`) based on what
   credential or mount it needs — see the tier model in `README.md`.
 - Every credential/mount-gated check must call `skip()` from
   `lib/common.sh` and exit 0 when its input isn't configured — never
-  error, never crash the whole run. The one exception is advice that's
+  error, never crash the whole run (`check-ip --exit-code`/`--json`, asked
+  for by the caller, exits 1 instead). The one exception is advice that's
   universally relevant regardless of setup (see
   `check_hub_update_cron.sh` and its own header comment for why that one
   doesn't use `skip()`).

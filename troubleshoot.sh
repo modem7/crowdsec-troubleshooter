@@ -38,7 +38,7 @@ case "${1:-}" in
     REQUESTED_TIER="${2:-0}"; ACTION="tier-run"
     ;;
   check-ip)
-    ACTION="check-ip"; ACTION_ARG="${2:-}"
+    ACTION="check-ip"; CHECK_IP_ARGS=("${@:2}")
     ;;
   live-test)
     ACTION="live-test"; ACTION_ARG="${3:-}"  # expects: live-test --target-url <url>
@@ -53,7 +53,7 @@ case "${1:-}" in
     ACTION="tier-run"
     ;;
   *)
-    echo "Usage: troubleshoot.sh [--tier N] | check-ip <ip> | live-test --target-url <url> | appsec-test --target-url <url> | setup <script-name> | issues [<id>|search <term>]"
+    echo "Usage: troubleshoot.sh [--tier N] | check-ip [--json] [--exit-code] <ip>... | live-test --target-url <url> | appsec-test --target-url <url> | setup <script-name> | issues [<id>|search <term>]"
     exit 2
     ;;
 esac
@@ -138,8 +138,8 @@ case "$ACTION" in
     exit "$tier_status"
     ;;
   check-ip)
-    [[ -z "$ACTION_ARG" ]] && { echo "Usage: troubleshoot.sh check-ip <ip-address>"; exit 2; }
-    bash checks/tier1_bouncer_key/check_ip.sh "$ACTION_ARG"
+    (( ${#CHECK_IP_ARGS[@]} > 0 )) || { echo "Usage: troubleshoot.sh check-ip [--json] [--exit-code] <ip-address>..."; exit 2; }
+    bash checks/tier1_bouncer_key/check_ip.sh "${CHECK_IP_ARGS[@]}"
     ;;
   live-test)
     bash checks/tier2_machine/test_live_block.sh --target-url "$ACTION_ARG"

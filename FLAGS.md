@@ -27,9 +27,9 @@ reference for the manual `docker run` route, and for wizard.sh's own flags.
 | `TRAEFIK_PROTECTED_URL` + `TRAEFIK_DIRECT_URL` | 0 (optional) | Auth-bypass comparison check | Both must be set together |
 | `-v .../crontab:/mnt/cron/crontab:ro` (or `cron.d`) | 0 (optional) | Confirms a cron job keeps `cscli hub` current — advisory prints either way | Read-only mount, see below |
 | `CROWDSEC_LAPI_KEY` | 1 | Ban-count stats (automatic) + `check-ip` — the block checker | A dedicated **read-only** bouncer key |
-| `CROWDSEC_MACHINE_CREDENTIALS_FILE` | 2 | `live-test` — proves blocking works end-to-end; adds ban detail and history to `check-ip` | A `-v` mount (see below) + a machine credential |
+| `CROWDSEC_MACHINE_CREDENTIALS_FILE` | 2 | `live-test` — proves blocking works end-to-end; adds ban detail, history and allowlist status to `check-ip` | A `-v` mount (see below) + a machine credential |
 | `CROWDSEC_VERSION_HINT` | optional | CVE checking against a hardcoded, unmaintained list — see caveat below | — |
-| Tier-3 `-v` mounts | 3 | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening | Read-only host file mounts, see below |
+| Tier-3 `-v` mounts | 3 | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening, challenged clients in `check-ip` | Read-only host file mounts, see below |
 
 ## `issues` — offline known-issues reference
 
@@ -114,13 +114,51 @@ docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
   total active decisions broken down by scope and origin, visible proof
   CrowdSec is actually enforcing something, not just running. Needs no
   argument, unlike `check-ip`, so it doesn't need to be invoked by name.
-- **CLI argument**: `check-ip <ip-address>` — the IP to look up. Stays a
-  named action (`check-ip 198.51.100.23`), since it needs to be told which
+- **CLI arguments**: `check-ip [--json] [--exit-code] <ip-address>...` —
+  one or more IPs. Stays a named action, since it needs to be told which
   IP — the one tier1 thing that can't run unattended.
+- **Exit codes**: by default `0`, or `1` when a LAPI lookup failed.
+  With `--exit-code` or `--json`:
+
+  | Code | Meaning |
+  |---|---|
+  | `0` | No IP is banned |
+  | `3` | At least one IP is banned (wins over `1`) |
+  | `1` | None banned, but at least one could not be checked (no credential, LAPI unreachable, or no bouncer key and no local ban) |
+  | `2` | Usage error |
+
+  A simulated decision (seen only with a machine credential) is shown but does
+  not count as banned. Any other
+  decision counts, a `captcha` one too (see its `type`). Give IPv6 addresses
+  in their short form.
+- **`--json`** prints `{"results": [...]}`, one entry per IP: `ip`, `status`
+  (`banned`, `not_banned`, `unknown`), `address` (`private`, `cgnat` or
+  null), `allowlisted` and `allowlist_reason`, `decisions` (each with
+  `detail`), `past_alerts`, `challenges` and `errors`. An IP whose lookup
+  failed has only `ip`, `status` and `errors`. `allowlisted` and
+  `past_alerts` are null without a machine credential, `challenges` without
+  an access log. `address` is null for a public IP, `allowlist_reason` when
+  there is none, and `detail` when no request is behind the ban or no alert
+  was read.
 - **With a machine credential as well** (tier 2, mounted as below),
   `check-ip` also shows the service, client, request paths, event count,
-  time window and past bans. Query strings are never printed, because they
-  carry session tokens; a token that is part of the path itself still shows.
+  time window, past bans and whether the IP is on a server allowlist
+  (`cscli allowlists`; parser whitelists are not visible over the API).
+  Query strings are never printed, because they carry session tokens. Path
+  segments that look like a token (JWT, UUID, long hex or a long mix of
+  letters and digits) show as `<removed>`, and so do such words in user
+  agents and ban reasons. A token that is short, made of letters only, or of
+  words and numbers joined by dashes can still slip through.
+- **With the Traefik access log mounted**
+  (`-v /path/to/access.log:/mnt/traefik/access.log:ro`, JSON or common
+  format), `check-ip` also counts bot-challenge traffic for the IP, which
+  shows clients that were challenged but not yet banned. Requests to the
+  challenge's own paths are certain; a `200` that reached no backend is only
+  *likely* a challenge page, since other middlewares answer the same way.
+  The last 20000 log lines that mention the IP are read.
+  The log must record the real client address (behind another proxy, Traefik
+  needs `forwardedHeaders.trustedIPs`). `TRAEFIK_ACCESS_LOG_PATH` overrides
+  the path.
 
 ## Tier 2 — a machine credential (read-write)
 
@@ -176,6 +214,7 @@ docker run --rm -e CROWDSEC_LAPI_URL=... \
 | `/mnt/compose/docker-compose.yml` | Compose-file hardening audit (e.g. `docker.sock` mount patterns) |
 | `/mnt/crowdsec/acquis.yaml`, `/mnt/crowdsec/acquis.d/` | Duplicate-acquisition-entry detection (a documented install-wizard re-run bug) |
 | `/mnt/crowdsec` (containing `crowdsec.log`) | Syslog hinting — notices when crowdsec's own log is suspiciously empty and points at syslog/journalctl instead |
+| `/mnt/traefik/access.log` | `check-ip` only: clients sent the bot challenge (needs no `--tier 3`) |
 
 Mount only the ones you want; each check independently reports what it's
 missing (with the exact `-v` line to add) if its specific mount isn't
@@ -192,6 +231,7 @@ Rarely needed — mostly for forks, CI, or working around something specific.
 | `IMAGE_FRESHNESS_REPO` | `modem7/crowdsec-troubleshooter` | Which GitHub repo the image-freshness check compares its build commit against — only relevant for a fork. |
 | `GITHUB_API_BASE` | `https://api.github.com` | Test-only override for the image-freshness check's API endpoint. |
 | `IP_ECHO_URL` | `https://api.ipify.org` | Test-only override for `live-test`'s self-IP lookup. |
+| `TRAEFIK_ACCESS_LOG_PATH` | `/mnt/traefik/access.log` | Where `check-ip` reads the Traefik access log. |
 | `CRON_MOUNT_BASE` | `/mnt/cron` | Test-only override for the cron-mount base path — real usage always mounts to the fixed default. |
 | `APPSEC_PROBE_POLL_ATTEMPTS` | `5` | Test-only override for `test_appsec_probe.sh`'s poll attempt count. |
 | `APPSEC_PROBE_POLL_INTERVAL` | `3` | Test-only override (seconds) for `test_appsec_probe.sh`'s poll interval — real usage waits long enough for CrowdSec's alert aggregation delay. |
@@ -205,7 +245,7 @@ see the README's Quick start for why). Full usage: `./wizard.sh --help`.
 |---|---|
 | `--file <path>` | Credentials file to load/save (default `./.crowdsec-troubleshooter.env`) |
 | `--compose <path>` | A `docker-compose.yml` to auto-suggest values from (best-effort — see the README). If omitted, the wizard first tries to find it itself: it looks for a running container whose image is `crowdsecurity/crowdsec` and reads the `com.docker.compose.project.working_dir`/`.config_files` labels Compose stamps on it — no container name assumed. Falls back to checking `./docker-compose.yml`/`.yaml` in the current directory, then to just asking, exactly as if this detection didn't exist. |
-| `wellness` / `check-ip <ip>` / `live-test <target-url>` | Which action to run — omit to get an interactive menu |
+| `wellness` / `check-ip [--json] [--exit-code] <ip>...` / `live-test <target-url>` | Which action to run — omit to get an interactive menu |
 | `WIZARD_IMAGE` | Override the image to run (default `modem7/crowdsec-troubleshooter`) — useful for testing a locally-built image |
 | `WIZARD_SKIP_PULL=1` | Skip the `docker pull` the wizard normally does before every run — needed when `WIZARD_IMAGE` points at a local-only tag that was never pushed to a registry |
 

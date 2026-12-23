@@ -40,6 +40,10 @@ check needs, why, and how to add (or remove) it.
 docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
   modem7/crowdsec-troubleshooter check-ip 198.51.100.23
 
+# Several IPs, as JSON for a script (exit 3 if any is banned)
+docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
+  modem7/crowdsec-troubleshooter check-ip --json 198.51.100.23 2001:db8::1
+
 # Prove blocking actually works end-to-end (adds/removes a real test ban)
 # CROWDSEC_MACHINE_CREDENTIALS_FILE is read from inside the container, so the
 # host file must be bind-mounted in — see setup/register_machine.sh for how
@@ -172,8 +176,8 @@ file is `chmod 600`'d; treat it like any other credentials file and
 |---|---|---|
 | 0 | Nothing beyond `CROWDSEC_LAPI_URL` | LAPI liveness, log-parsing activity, bouncer-type fingerprint (legacy or modern plugin), LAPI-URL scope heuristic, `cscli hub update`/`upgrade` cron advisory, optional auth-bypass comparison |
 | 1 | A dedicated **read-only bouncer key** | Ban-count stats (automatic), `check-ip` — the block checker |
-| 2 | A **machine credential** (read-write) | Live block/unban test, AppSec probe, and for `check-ip` the service, client, requests, time window and past bans |
-| 3 | **Read-only host file mounts** | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening audit |
+| 2 | A **machine credential** (read-write) | Live block/unban test, AppSec probe, and for `check-ip` the service, client, requests, time window, past bans and allowlist status |
+| 3 | **Read-only host file mounts** | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening audit, and for `check-ip` clients challenged but not banned (Traefik access log) |
 
 Nothing needs `docker.sock`, `--privileged`, `NET_ADMIN`/`NET_RAW`, or host
 networking, at any tier. See [`DESIGN.md`](./DESIGN.md) for the reasoning
