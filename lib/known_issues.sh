@@ -17,7 +17,7 @@ set -uo pipefail
 # shellcheck source=./common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-KB_VERSION="2026-07-10"
+KB_VERSION="2026-12-23"
 
 # -g matters: without it, `declare -A` inside a function scope (e.g. a bats
 # `setup()` sourcing this file) makes KB_ISSUES local, vanishing once that
@@ -55,6 +55,7 @@ declare -gA KB_ISSUES=(
   [traefik-plugin-v147-appsec-broke]="v1.4.7 silently broke AppSec integration on upgrade|traefik-plugin|Upgrading the plugin from 1.4.6 to 1.4.7 with AppSec previously working causes AppSec checks to stop functioning, with no error explaining why.|v1.4.7 introduced new required AppSec config keys (crowdsecAppsecScheme, crowdsecAppSecKey) that weren't documented at release time, so existing configs silently stopped working. Upgrade to v1.5.0 or later, which fixed the regression.|https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases/tag/v1.5.0"
   [traefik-plugin-v3-banpage-rendering]="Custom ban page renders as raw text under Traefik v3|traefik-plugin|A configured custom ban.html page displays as raw/escaped HTML source instead of rendering, only under Traefik v3.|The plugin wasn't setting the correct Content-Type header for the custom ban page under Traefik v3; fixed in plugin v1.3.1 and later.|https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases/tag/v1.3.1"
   [traefik-legacy-forwardauth-vs-plugin]="Legacy ForwardAuth Traefik bouncer vs the modern plugin bouncer|traefik-plugin|check_bouncer_type.sh (or cscli bouncers list) shows the older fbonalair/freifunkmuc-style ForwardAuth bouncer registered instead of the in-process Traefik plugin.|The ForwardAuth bouncer routes every request through a separate webserver that calls LAPI per-request; the plugin runs in-process inside Traefik instead, using a streaming/local-cache model that removes that extra hop entirely. Migrate by installing the plugin per the official docs, confirm it registers and blocks correctly, then remove the old ForwardAuth middleware and its container.|https://docs.crowdsec.net/u/bouncers/traefik/ (official install docs); https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin#about (why it replaced ForwardAuth, in the plugin authors' own words)"
+  [appsec-bot-challenge-native-clients]="Desktop apps and API clients get banned by the AppSec bot challenge|crowdsec-core|A legitimate non-browser client is banned with crowdsecurity/appsec-bot-challenge-too-many-requests.|The client cannot run the JavaScript challenge. Exempt its host or path with ExemptFromChallenge in a custom appsec-config, and list that config under appsec_configs.|https://docs.crowdsec.net/docs/appsec/bot_detection/customization/"
 )
 
 # Explicit display order — bash associative array iteration order is
@@ -89,6 +90,7 @@ KB_ORDER=(
   traefik-plugin-v147-appsec-broke
   traefik-plugin-v3-banpage-rendering
   traefik-legacy-forwardauth-vs-plugin
+  appsec-bot-challenge-native-clients
 )
 
 kb_list() {
