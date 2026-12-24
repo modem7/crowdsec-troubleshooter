@@ -44,6 +44,9 @@ docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
 docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
   modem7/crowdsec-troubleshooter check-ip --json 198.51.100.23 2001:db8::1
 
+# Check the blocklist your firewall reads (a key adds a comparison with CrowdSec)
+docker run --rm modem7/crowdsec-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
+
 # Prove blocking actually works end-to-end (adds/removes a real test ban)
 # CROWDSEC_MACHINE_CREDENTIALS_FILE is read from inside the container, so the
 # host file must be bind-mounted in — see setup/register_machine.sh for how
@@ -102,7 +105,7 @@ comment/PR/release that actually fixed it), and every link is verified to
 resolve before being added. Pulling a newer image is the only thing needed
 to refresh it.
 
-Coverage as of this writing: **29 entries** — run `troubleshoot.sh issues`
+Coverage as of this writing: **31 entries** — run `troubleshoot.sh issues`
 to list them all — drawn from an initial ~60-candidate research pass across
 the highest-engagement issues in those three repos, filtered down to what's
 actually Docker-relevant and not already handled by an existing check —
@@ -175,7 +178,7 @@ file is `chmod 600`'d; treat it like any other credentials file and
 | Tier | Unlocks with | What it adds |
 |---|---|---|
 | 0 | Nothing beyond `CROWDSEC_LAPI_URL` | LAPI liveness, log-parsing activity, bouncer-type fingerprint (legacy or modern plugin), LAPI-URL scope heuristic, `cscli hub update`/`upgrade` cron advisory, optional auth-bypass comparison |
-| 1 | A dedicated **read-only bouncer key** | Ban-count stats (automatic), `check-ip` — the block checker |
+| 1 | A dedicated **read-only bouncer key** | Ban-count stats (automatic), `check-ip` — the block checker; with `CROWDSEC_LAPI_URL`, the comparison in `blocklist-check` |
 | 2 | A **machine credential** (read-write) | Live block/unban test, AppSec probe, and for `check-ip` the service, client, requests, time window, past bans and allowlist status |
 | 3 | **Read-only host file mounts** | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening audit, and for `check-ip` clients challenged but not banned (Traefik access log) |
 

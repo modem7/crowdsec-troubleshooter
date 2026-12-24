@@ -275,6 +275,12 @@ action. `run_checks_grouped()` in `troubleshoot.sh` was generalized to
 accept a single file as well as a directory to support this without
 duplicating its grouping/skip-deferral logic.
 
+## Why `blocklist-check` stops at the list
+
+It checks what a firewall would fetch, not what the firewall loaded or whether
+its rules block. Those need the firewall's admin login, a far bigger
+credential than anything else here, and differ per product.
+
 ## Why `check-ip` reads both decisions and alerts
 
 `/v1/decisions` (bouncer key) answers "is it banned now" but knows nothing

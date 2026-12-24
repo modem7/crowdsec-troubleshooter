@@ -1,0 +1,14 @@
+# End-to-end harness: a real LAPI and the official blocklist mirror, under the
+# same busybox tools the image has. Build and run from the repo root:
+#   docker build -f tests/e2e/Dockerfile.blocklist -t ts-e2e-blocklist .
+#   docker run --rm ts-e2e-blocklist
+FROM crowdsecurity/blocklist-mirror:v0.0.6 AS mirror
+
+FROM crowdsecurity/crowdsec:v1.8.3
+RUN apk add --no-cache bash curl jq
+COPY --from=mirror /usr/local/bin/crowdsec-blocklist-mirror /usr/local/bin/crowdsec-blocklist-mirror
+COPY lib/ /app/lib/
+COPY checks/ /app/checks/
+COPY capability_check.sh troubleshoot.sh /app/
+COPY tests/e2e/blocklist.sh /e2e/blocklist.sh
+ENTRYPOINT ["bash", "/e2e/blocklist.sh"]

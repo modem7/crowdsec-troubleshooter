@@ -43,10 +43,10 @@
 <text x="410" y="214" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">capability_check.sh:29</text>
 <polygon points="590,160 660,200 590,240 520,200" fill="#ffffff" stroke="#2d3142"/>
 <text x="590" y="199" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Named action?</text>
-<text x="590" y="213" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:36</text>
+<text x="590" y="213" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:42</text>
 <rect x="715.0" y="176" width="150" height="48" rx="6" fill="#bf4520" stroke="#bf4520" fill-opacity="0.08"/>
 <text x="790" y="198" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Run tiers 0 to N</text>
-<text x="790" y="214" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:125-139</text>
+<text x="790" y="214" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:132-146</text>
 <rect x="165.0" y="306" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142"/>
 <text x="240" y="328" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Print offline KB</text>
 <text x="240" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">troubleshoot.sh:19-26</text>
