@@ -2,7 +2,8 @@
 
 Every `-e` var, `-v` mount, and CLI flag this tool actually reads, organized
 by the tier model from [README.md](./README.md#the-tier-model). Nothing
-here is required beyond `CROWDSEC_LAPI_URL` — everything else unlocks a
+here is required beyond `CROWDSEC_LAPI_URL` (`issues` and `blocklist-check` run
+without even that) — everything else unlocks a
 specific check, and every credential/mount-gated check degrades gracefully
 (prints what it's missing and why, then exits 0) if its inputs aren't set.
 One deliberate exception: `check_hub_update_cron.sh` always prints its
@@ -19,17 +20,52 @@ reference for the manual `docker run` route, and for wizard.sh's own flags.
 
 | Variable / flag | Tier | Unlocks | Required alongside it |
 |---|---|---|---|
-| `CROWDSEC_LAPI_URL` | 0 | Everything — the one thing this tool actually requires | — |
+| `CROWDSEC_LAPI_URL` | 0 | Everything except `issues` and a URL-only `blocklist-check` | — |
 | `CROWDSEC_METRICS_URL` | 0 | Accurate log-parsing-activity check when metrics isn't on the same port as LAPI | — |
+| `CROWDSEC_BLOCKLIST_ORIGINS` | 1 | Which ban origins `blocklist-check` compares with | `CROWDSEC_LAPI_URL` and `CROWDSEC_LAPI_KEY` |
+| `BLOCKLIST_MAX_BYTES` | — | Tuning only — largest list `blocklist-check` accepts (default 50 MiB) | — |
 | `METRICS_POLL_GAP` | 0 | Tuning only — seconds between the two metrics samples (default `10`) | — |
 | `TRAEFIK_BOUNCER_URL` | 0 (optional) | Bouncer-type fingerprinting — legacy ForwardAuth-style bouncer | — |
 | `TRAEFIK_API_URL` | 0 (optional) | Bouncer-type fingerprinting — modern Traefik plugin bouncer | Traefik must have `--api.dashboard=true` |
 | `TRAEFIK_PROTECTED_URL` + `TRAEFIK_DIRECT_URL` | 0 (optional) | Auth-bypass comparison check | Both must be set together |
 | `-v .../crontab:/mnt/cron/crontab:ro` (or `cron.d`) | 0 (optional) | Confirms a cron job keeps `cscli hub` current — advisory prints either way | Read-only mount, see below |
-| `CROWDSEC_LAPI_KEY` | 1 | Ban-count stats (automatic) + `check-ip` — the block checker | A dedicated **read-only** bouncer key |
+| `CROWDSEC_LAPI_KEY` | 1 | Ban-count stats (automatic) + `check-ip` — the block checker; the comparison in `blocklist-check` (with `CROWDSEC_LAPI_URL`) | A dedicated **read-only** bouncer key |
 | `CROWDSEC_MACHINE_CREDENTIALS_FILE` | 2 | `live-test` — proves blocking works end-to-end; adds ban detail, history and allowlist status to `check-ip` | A `-v` mount (see below) + a machine credential |
 | `CROWDSEC_VERSION_HINT` | optional | CVE checking against a hardcoded, unmaintained list — see caveat below | — |
 | Tier-3 `-v` mounts | 3 | `DOCKER-USER` chain evidence, duplicate-acquisition detection, syslog hinting, compose-file hardening, challenged clients in `check-ip` | Read-only host file mounts, see below |
+
+## `blocklist-check` — the list your firewall reads
+
+```bash
+# URL only: it answers, and every line is an address or range
+docker run --rm modem7/crowdsec-troubleshooter \
+  blocklist-check http://blocklist-mirror:41412/security/blocklist
+
+# With a read-only bouncer key: also compare it with what CrowdSec has banned
+docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 -e CROWDSEC_LAPI_KEY=... \
+  -e CROWDSEC_BLOCKLIST_ORIGINS=crowdsec,cscli \
+  modem7/crowdsec-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
+```
+
+- **List format:** plain text, one address or range per line. Blank lines and
+  lines starting with `#` or `;` are skipped. The
+  [official mirror](https://github.com/crowdsecurity/cs-blocklist-mirror)'s
+  `plain_text` format fits.
+- **Limits:** a list over 50 MiB fails (`BLOCKLIST_MAX_BYTES` changes that),
+  and an entry shorter than `/8` (IPv4) or `/16` (IPv6) is a warning.
+- **`CROWDSEC_BLOCKLIST_ORIGINS`:** set it when your mirror uses
+  `only_include_decisions_from`, with the same values. Without it the list is
+  compared with every ban, community ones included. It is also what lets the
+  check name a ban hidden by a longer one
+  ([crowdsec#3373](https://github.com/crowdsecurity/crowdsec/issues/3373)).
+- **Comparison:** `ban` decisions only, the mirror's default. A range in the
+  list counts as matching when it holds a banned address. An address listed
+  only because of another decision type, such as `captcha`, is not reported. A mirror that
+  filters by scenario will show those bans as missing.
+- **Exit codes:** `0`; `1` when the list or LAPI failed; `2` usage. A list
+  that differs from CrowdSec is a warning (`0`), since the mirror only
+  refreshes every so often.
+- Firewall-side state (what it has loaded, its block rules) is not checked.
 
 ## `issues` — offline known-issues reference
 
@@ -116,7 +152,7 @@ docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
   argument, unlike `check-ip`, so it doesn't need to be invoked by name.
 - **CLI arguments**: `check-ip [--json] [--exit-code] <ip-address>...` —
   one or more IPs. Stays a named action, since it needs to be told which
-  IP — the one tier1 thing that can't run unattended.
+  IP. `blocklist-check <url>` is the other tier1 action that needs an argument.
 - **Exit codes**: by default `0`, or `1` when a LAPI lookup failed.
   With `--exit-code` or `--json`:
 

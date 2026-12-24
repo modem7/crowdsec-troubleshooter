@@ -17,7 +17,7 @@ set -uo pipefail
 # shellcheck source=./common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-KB_VERSION="2026-12-23"
+KB_VERSION="2026-12-24"
 
 # -g matters: without it, `declare -A` inside a function scope (e.g. a bats
 # `setup()` sourcing this file) makes KB_ISSUES local, vanishing once that
@@ -56,6 +56,7 @@ declare -gA KB_ISSUES=(
   [traefik-plugin-v3-banpage-rendering]="Custom ban page renders as raw text under Traefik v3|traefik-plugin|A configured custom ban.html page displays as raw/escaped HTML source instead of rendering, only under Traefik v3.|The plugin wasn't setting the correct Content-Type header for the custom ban page under Traefik v3; fixed in plugin v1.3.1 and later.|https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases/tag/v1.3.1"
   [traefik-legacy-forwardauth-vs-plugin]="Legacy ForwardAuth Traefik bouncer vs the modern plugin bouncer|traefik-plugin|check_bouncer_type.sh (or cscli bouncers list) shows the older fbonalair/freifunkmuc-style ForwardAuth bouncer registered instead of the in-process Traefik plugin.|The ForwardAuth bouncer routes every request through a separate webserver that calls LAPI per-request; the plugin runs in-process inside Traefik instead, using a streaming/local-cache model that removes that extra hop entirely. Migrate by installing the plugin per the official docs, confirm it registers and blocks correctly, then remove the old ForwardAuth middleware and its container.|https://docs.crowdsec.net/u/bouncers/traefik/ (official install docs); https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin#about (why it replaced ForwardAuth, in the plugin authors' own words)"
   [appsec-bot-challenge-native-clients]="Desktop apps and API clients get banned by the AppSec bot challenge|crowdsec-core|A legitimate non-browser client is banned with crowdsecurity/appsec-bot-challenge-too-many-requests.|The client cannot run the JavaScript challenge. Exempt its host or path with ExemptFromChallenge in a custom appsec-config, and list that config under appsec_configs.|https://docs.crowdsec.net/docs/appsec/bot_detection/customization/"
+  [blocklist-ban-hidden-by-longer-one]="A local ban is missing from the blocklist mirror|crowdsec-core|An address is banned locally but is not in the list the mirror serves, when the mirror is limited to some origins and a longer ban from another origin covers the same address.|The decision stream keeps only the longest ban per address before it filters by origin. No released fix when this was added: the address is absent from the list while the longer ban outlasts the local one.|https://github.com/crowdsecurity/crowdsec/issues/3373"
 )
 
 # Explicit display order — bash associative array iteration order is
@@ -74,6 +75,7 @@ KB_ORDER=(
   docker-first-boot-needs-restart
   docker-external-db-not-detected
   docker-client-api-version-too-new
+  blocklist-ban-hidden-by-longer-one
   lapi-reverse-proxy-tls-redirect
   firewall-bouncer-lapi-failure-flushes-blocklist
   firewall-bouncer-nftables-cidr-not-blocked
