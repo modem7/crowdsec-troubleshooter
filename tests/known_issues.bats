@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # known_issues.bats — the KB itself (lib/known_issues.sh) plus the
 # `troubleshoot.sh issues` dispatch that has to work with zero credentials
 # and zero network access (the whole point of shipping it in the image for

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_ban_stats.sh — Tier 1, needs a dedicated read-only bouncer key.
 #
 # Visible proof CrowdSec is actually doing its job, not just running: how

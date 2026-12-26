@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_acquisition_dupes.sh — Tier 3, needs acquis.yaml mounted read-only.
 #
 # Re-running CrowdSec's install wizard is a documented way to duplicate

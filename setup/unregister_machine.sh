@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # unregister_machine.sh — the undo counterpart to register_machine.sh
 
 set -uo pipefail

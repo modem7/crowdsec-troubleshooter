@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_blocklist.sh <url> — is the HTTP blocklist a firewall reads any good?
 #
 # With the URL alone: it answers, and every line is an address or range. With

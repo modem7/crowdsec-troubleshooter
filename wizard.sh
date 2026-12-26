@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # wizard.sh — interactive host-side helper for crowdsec-troubleshooter.
 #
 # Linux only (uses `hostname -I` / `ip route` for LAN-IP detection). Runs

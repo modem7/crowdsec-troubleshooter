@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Regression test for a real bug: awk's `END {print sum+0}` always produces
 # output ("0") even on completely empty input, so checking the summarized
 # value for emptiness could never actually detect an unreachable metrics

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # cve.sh — checks crowdsec/bouncer versions against known CVEs.
 #
 # STATUS: the weakest link in the whole network-only design. LAPI doesn't

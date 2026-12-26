@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_hub_update_cron.sh — always prints the advisory (tier0, no
 # credential, no mount required), and upgrades to a confirmed/missing
 # finding if a crontab is optionally mounted. Deliberately not gated

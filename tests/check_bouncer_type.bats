@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_bouncer_type.sh merges what used to be two separate checks (legacy
 # ForwardAuth-style bouncer fingerprint + modern Traefik plugin bouncer
 # fingerprint) into one, since the plugin check was never actually wired

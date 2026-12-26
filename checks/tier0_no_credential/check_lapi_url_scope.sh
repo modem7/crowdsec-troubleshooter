@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_lapi_url_scope.sh — Tier 0, no credential needed.
 #
 # A pure heuristic on CROWDSEC_LAPI_URL itself. If the host component looks

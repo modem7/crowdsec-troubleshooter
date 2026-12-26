@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_image_freshness.sh compares the git commit baked into the image
 # (IMAGE_GIT_SHA) against GitHub's latest master commit. Mocking GitHub's
 # API via GITHUB_API_BASE, same pattern as IP_ECHO_URL in

@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # wizard.sh runs on the host (not inside the container) and is mostly
 # interactive prompts + `exec docker`, so it isn't a good fit for the
 # run-and-check-exit-code pattern used elsewhere in this suite. Its main

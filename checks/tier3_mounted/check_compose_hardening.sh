@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_compose_hardening.sh — Tier 3, needs a read-only mounted docker-compose.yml.
 #
 # Productizes the manual compose review into a repeatable rule set. Pure text

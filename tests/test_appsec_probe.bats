@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Regression coverage for test_appsec_probe.sh's baseline-then-diff alert
 # check. Poll timing is overridden to 1 attempt / near-zero interval via
 # APPSEC_PROBE_POLL_ATTEMPTS/APPSEC_PROBE_POLL_INTERVAL so this suite

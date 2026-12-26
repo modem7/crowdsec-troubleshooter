@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_ban_stats.sh — GET /v1/decisions with no filter, same read path and
 # credential as check_ip.sh (tier1_bouncer_key/check_ip.sh), just without
 # the ?ip= filter. Unlike check-ip, this needs no argument, so it's the one

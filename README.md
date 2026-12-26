@@ -352,4 +352,4 @@ CrowdSec's own LAPI route registration and DB filter code — see
 
 ## License
 
-MIT
+[AGPL-3.0-or-later](LICENSE), with attribution terms in [NOTICE](NOTICE). Versions released before the change remain available under MIT.

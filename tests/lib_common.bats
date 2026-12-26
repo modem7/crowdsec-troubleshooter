@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Regression test for a real bug: curl's -w "%{http_code}" already prints
 # "000" on connection failure, but an earlier version of http_status()
 # appended `|| echo "000"` on top of that, producing a concatenated

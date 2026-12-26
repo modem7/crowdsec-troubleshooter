@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # add_readonly_bouncer.sh
 #
 # Prints instructions rather than executing anything — bouncer registration

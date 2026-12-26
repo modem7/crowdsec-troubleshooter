@@ -1,4 +1,6 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
 load test_helper.bash
 
 CHECK="checks/tier1_bouncer_key/check_ip.sh"

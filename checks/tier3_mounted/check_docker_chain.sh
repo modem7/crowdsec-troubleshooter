@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_docker_chain.sh — Tier 3, needs the bouncer's own config+log mounted read-only.
 #
 # The single most-reported CrowdSec problem: firewall bouncer registered but

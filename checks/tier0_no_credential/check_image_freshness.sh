@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_image_freshness.sh — Tier 0, no credential needed.
 #
 # Compares the git commit this image was built from (baked in via

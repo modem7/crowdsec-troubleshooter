@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # test_helper.bash — shared by every .bats file in this directory.
 #
 # start_mock_lapi <port> <python-handler-body> starts a throwaway

@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Locks in that `troubleshoot.sh appsec-test --target-url <url>` dispatches
 # to test_appsec_probe.sh, mirroring live-test's own wiring. Check-script
 # logic itself is covered by test_appsec_probe.bats; this just proves the

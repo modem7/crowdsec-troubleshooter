@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # A client that cannot run JavaScript is challenged; check-ip must find it in
 # the Traefik access log, in both log formats.
 set -uo pipefail
