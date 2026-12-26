@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Pure logic, no network — fast tests, run these liberally.
 
 CHECK="checks/tier0_no_credential/check_lapi_url_scope.sh"

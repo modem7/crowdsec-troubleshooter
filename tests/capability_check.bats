@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # The capability guard is the single most load-bearing file in this repo —
 # every check's safety depends on it correctly reporting what's available.
 # Bugs here are the highest-consequence kind: a false "available" could make

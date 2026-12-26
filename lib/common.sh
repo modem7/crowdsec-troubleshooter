@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Shared helpers sourced by troubleshoot.sh and every check script.
 # Keep this dependency-light: curl + jq only, matching the Dockerfile.
 

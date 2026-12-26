@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_blocklist.sh — fetches an HTTP blocklist and, with a bouncer key,
 # compares it with GET /v1/decisions. One mock serves both: /list* and /v1/*.
 

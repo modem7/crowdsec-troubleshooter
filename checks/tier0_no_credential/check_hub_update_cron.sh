@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_hub_update_cron.sh — Tier 0, no credential needed. Mount optional.
 #
 # CrowdSec's detection rules (scenarios/collections) go stale without

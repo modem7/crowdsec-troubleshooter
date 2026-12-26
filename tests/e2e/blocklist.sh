@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # blocklist-check against a real LAPI and mirror: the cases the unit tests can
 # only mock.
 set -uo pipefail

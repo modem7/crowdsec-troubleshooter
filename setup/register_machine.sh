@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # register_machine.sh
 #
 # Same reasoning as add_readonly_bouncer.sh — this is a database operation,

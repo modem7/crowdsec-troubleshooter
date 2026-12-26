@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # troubleshoot.sh's run_tier1() — locks in that check_ban_stats.sh (no
 # argument needed) actually runs as part of --tier 1, unlike check-ip
 # (which stays a named action since it needs an IP). End-to-end against a

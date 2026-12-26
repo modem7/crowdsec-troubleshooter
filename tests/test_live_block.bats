@@ -1,4 +1,7 @@
 #!/usr/bin/env bats
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # Regression coverage for the login/password -> fresh-token exchange added
 # after the original approach turned out to expect a `.token` field that
 # `cscli machines add --auto` never actually produces (see DESIGN.md's

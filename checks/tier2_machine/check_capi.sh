@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_capi.sh — Tier 2, needs machine credentials. STATUS: UNVERIFIED.
 #
 # Intended to check whether the community-blocklist connection to CAPI is

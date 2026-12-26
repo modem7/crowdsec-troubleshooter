@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # lib/known_issues.sh — curated knowledge base of common CrowdSec /
 # CrowdSec+Traefik problems, kept as data rather than scattered across check
 # scripts, since most of these (upstream version bugs, nftables internals)

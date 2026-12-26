@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_bouncer_type.sh — Tier 0, no credential needed.
 #
 # Identifies which Traefik bouncer type is in use, however it's implemented:

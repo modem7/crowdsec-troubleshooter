@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # check_ip.sh — Tier 1, needs a dedicated read-only bouncer key. A tier 2
 # machine credential, if present, adds what only alerts know: which service,
 # which client, which requests and when.

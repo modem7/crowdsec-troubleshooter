@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Alex Lane (modem7)
+
 # test_appsec_probe.sh — Tier 2, needs machine credentials.
 #
 # If AppSec/WAF is in front of the target, hits the documented crowdsec-test
